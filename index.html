@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JPC Doorprize Roulette</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=20261221f" />
+</head>
+<body class="theme-jpc-crimson">
+  <!-- Fullscreen Fireworks Canvas Overlay -->
+  <canvas id="fireworksCanvas" aria-hidden="true"></canvas>
+
+  <!-- Curtain Transition Overlay -->
+  <div id="curtainOverlay" class="curtain-overlay hidden" aria-hidden="true">
+    <div class="curtain-panel curtain-left"></div>
+    <div class="curtain-panel curtain-right"></div>
+  </div>
+
+  <!-- ==================== STANDBY / RUANG TUNGGU VIEW ==================== -->
+  <section id="standbyView" class="view active" aria-label="Halaman Standby">
+    <!-- Diagonal Running Names Background -->
+    <div id="standbyBgMarquee" class="standby-marquee-layer" aria-hidden="true"></div>
+
+    <!-- Top-right quick controls -->
+    <div class="standby-top-controls">
+      <button id="standbyRestoreBtn" class="pill-ghost-btn" type="button" title="Restore Konfigurasi atau Lihat Log">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+          <path d="M3 3v5h5" />
+        </svg>
+        <span>Restore / Recent</span>
+      </button>
+      <button id="standbyFullscreenBtn" class="circle-icon-btn small fullscreen-toggle-btn" type="button" aria-label="Layar Penuh" title="Toggle Fullscreen">
+        <svg class="icon-fs-enter" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+        </svg>
+        <svg class="icon-fs-exit hidden" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>
+        </svg>
+      </button>
+      <button id="standbySettingsBtn" class="circle-icon-btn" type="button" aria-label="Buka Pengaturan" title="Pengaturan Roulette">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Centerpiece -->
+    <div class="standby-center">
+      <div class="standby-top-logo">
+        <img src="assets/jpc-logo.png" alt="JPC Doorprize Roulette" class="standby-logo" />
+      </div>
+      <div class="standby-middle-title">
+        <h1 id="standbyTitleDisplay" class="standby-title">Ruang Tunggu...</h1>
+      </div>
+      <div class="standby-bottom-cta">
+        <div class="standby-meta-pill">
+          <span class="dot-pulse"></span>
+          <span id="standbyCountBadge">0 Peserta Siap Diundi</span>
+        </div>
+        <button id="startRoulettePageBtn" class="primary-pill-btn hero-btn" type="button">
+          MULAI ROULETTE
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== ROULETTE VIEW ==================== -->
+  <section id="rouletteView" class="view" aria-label="Halaman Roulette">
+    <div class="roulette-layout">
+      <!-- Left Info & Controls Column -->
+      <div class="roulette-left">
+        <header class="roulette-header">
+          <img src="assets/jpc-logo.png" alt="JPC Doorprize Roulette" class="roulette-logo" />
+          <div class="roulette-nav-actions">
+            <button id="backToStandbyBtn" class="nav-chip-btn" type="button" title="Kembali ke Ruang Tunggu">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 12H5"></path>
+                <path d="m12 19-7-7 7-7"></path>
+              </svg>
+              <span>Standby</span>
+            </button>
+            <button id="rouletteLogsBtn" class="nav-chip-btn" type="button" title="Lihat Log Undian">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+              </svg>
+              <span>Log</span>
+            </button>
+            <button id="rouletteFullscreenBtn" class="circle-icon-btn small fullscreen-toggle-btn" type="button" aria-label="Layar Penuh" title="Toggle Fullscreen">
+              <svg class="icon-fs-enter" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+              </svg>
+              <svg class="icon-fs-exit hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>
+              </svg>
+            </button>
+            <button id="rouletteSettingsBtn" class="circle-icon-btn small" type="button" aria-label="Pengaturan" title="Pengaturan Wheel">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <main class="roulette-stage-info">
+          <div class="winner-callout">
+            <p id="winnerStatusLabel" class="winner-status-label">Siap Mengundi!</p>
+            <h2 id="currentWinnerDisplay" class="current-winner-name">—</h2>
+            <ol id="liveMultiWinnersList" class="live-multi-winners hidden"></ol>
+          </div>
+
+          <div class="spin-action-row">
+            <button id="spinBtn" class="primary-pill-btn spin-btn" type="button">START</button>
+            <div class="multi-spin-group" role="group" aria-label="Putar Banyak Pemenang">
+              <button class="multi-spin-btn" data-count="2" type="button" title="Undi 2 Pemenang Sekaligus">2X</button>
+              <button class="multi-spin-btn" data-count="3" type="button" title="Undi 3 Pemenang Sekaligus">3X</button>
+              <button class="multi-spin-btn" data-count="4" type="button" title="Undi 4 Pemenang Sekaligus">4X</button>
+              <button class="multi-spin-btn" data-count="5" type="button" title="Undi 5 Pemenang Sekaligus">5X</button>
+            </div>
+            <button id="resetPoolQuickBtn" class="secondary-pill-btn hidden" type="button">Reset Undian</button>
+          </div>
+        </main>
+
+        <footer class="roulette-footer">
+          <div class="previous-winner-box">
+            <span class="footer-caption">Previous Winner</span>
+            <strong id="previousWinnerDisplay" class="previous-winner-name">—</strong>
+            <ol id="previousWinnerList" class="previous-winner-list hidden"></ol>
+          </div>
+
+          <div class="draw-stats-box">
+            <div class="ratio-counter" id="ratioCounterDisplay" title="Sudah Diundi / Total Peserta">0/0</div>
+            <div class="draw-pills">
+              <span class="stat-pill drawn">Sudah Diundi: <strong id="drawnCountDisplay">0</strong></span>
+              <span class="stat-pill remaining">Belum Diundi: <strong id="remainingCountDisplay">0</strong></span>
+            </div>
+          </div>
+        </footer>
+      </div>
+
+      <!-- Right Wheel Column -->
+      <div class="roulette-right">
+        <div class="wheel-stage">
+          <div class="wheel-pointer" aria-hidden="true"></div>
+          <canvas id="wheelCanvas" width="900" height="900"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== WINNER POP-UP MODAL ==================== -->
+  <div id="winnerModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="winnerPopupTitle">
+    <div class="winner-popup-card">
+      <div class="winner-popup-badge">DOORPRIZE WINNER</div>
+      <h3 id="winnerPopupTitle" class="winner-popup-title">Result:</h3>
+      <div id="winnerPopupName" class="winner-popup-name">NAMA UNDIAN</div>
+      <div id="winnerMultiList" class="winner-multi-list hidden"></div>
+      <p id="winnerAutoRemoveNote" class="winner-auto-remove-note hidden"></p>
+      <div class="winner-popup-actions">
+        <button id="removeWinnerManualBtn" class="danger-outline-btn hidden" type="button">Remove</button>
+        <button id="closeWinnerModalBtn" class="primary-pill-btn" type="button">Lanjut</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SETTINGS MODAL ==================== -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="settings-modal-card">
+      <div class="settings-modal-header">
+        <h2 id="settingsModalTitle">Wheel settings</h2>
+        <div class="settings-header-right">
+          <button id="quickPageDesignBtn" class="header-chip-btn" type="button">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18.37 2.63 14 7l-1.59-1.59a2 2 0 0 0-2.82 0L8 7l9 9 1.59-1.59a2 2 0 0 0 0-2.82L17 10l4.37-4.37a2.12 2.12 0 1 0-3-3Z"/>
+              <path d="M9 8c-2 3-4 3.5-7 4l8 10c2-1 6-5 6-7"/>
+              <path d="M14.5 17.5 4.5 15"/>
+            </svg>
+            <span>Page Design</span>
+          </button>
+          <button id="closeSettingsXBtn" class="close-x-btn" type="button" aria-label="Tutup">&times;</button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="settings-tabs" role="tablist">
+        <button class="tab-btn active" data-tab="tabParticipants" type="button" role="tab">List Nama</button>
+        <button class="tab-btn" data-tab="tabWhileSpinning" type="button" role="tab">While Spinning</button>
+        <button class="tab-btn" data-tab="tabPostSpin" type="button" role="tab">Post-Spin</button>
+        <button class="tab-btn" data-tab="tabWheelDesign" type="button" role="tab">Wheel Design</button>
+        <button class="tab-btn" data-tab="tabConfigLogs" type="button" role="tab">Save / Restore &amp; Log</button>
+      </div>
+
+      <div class="settings-body">
+        <!-- TAB 1: PARTICIPANTS -->
+        <div id="tabParticipants" class="tab-panel active">
+          <div class="section-block">
+            <div class="section-header-row">
+              <h3>Masukkan Daftar Nama (Copy-Paste dengan Enter)</h3>
+              <div class="inline-badges">
+                <span class="badge-soft">Aktif: <strong id="inputActiveCount">0</strong></span>
+                <span class="badge-soft">Sudah Diundi: <strong id="inputDrawnCount">0</strong></span>
+              </div>
+            </div>
+            <p class="helper-text">Tempel (paste) daftar nama peserta di bawah ini, pisahkan setiap nama dengan baris baru (Enter).</p>
+            <textarea id="namesTextarea" class="names-textarea" rows="10" placeholder="Budi Santoso&#10;Siti Aminah&#10;Andi Wijaya&#10;Dewi Lestari"></textarea>
+            <div class="toolbar-row">
+              <button id="dedupeNamesBtn" class="btn-outline" type="button">Hapus Duplikat</button>
+              <button id="shuffleNamesBtn" class="btn-outline" type="button">Acak Urutan</button>
+              <button id="sampleNamesBtn" class="btn-outline" type="button">Isi Contoh</button>
+              <button id="resetDrawnBtn" class="btn-outline" type="button">Reset Sudah Diundi</button>
+              <button id="clearNamesBtn" class="btn-outline danger" type="button">Bersihkan</button>
+            </div>
+          </div>
+
+          <div class="section-block">
+            <h3>Daftar Sudah Diundi (<span id="drawnListCount">0</span>)</h3>
+            <div id="drawnChipsContainer" class="drawn-chips-container">
+              <span class="empty-muted">Belum ada nama yang diundi.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: WHILE SPINNING -->
+        <div id="tabWhileSpinning" class="tab-panel">
+          <div class="section-block">
+            <h3>During-spin sound</h3>
+            <div class="sound-control-row">
+              <div class="sound-icon-box" aria-hidden="true">♪</div>
+              <select id="duringSpinSoundSelect" class="form-select">
+                <option value="ticker">Ticker blip</option>
+                <option value="wooden">Wooden tick</option>
+                <option value="soft">Soft click</option>
+                <option value="casino">Casino wheel</option>
+                <option value="none">Mute / None</option>
+              </select>
+              <button id="playDuringSoundBtn" class="icon-square-btn" type="button" title="Preview Suara">▶</button>
+              <button id="stopSoundBtn1" class="icon-square-btn" type="button" title="Stop Suara">■</button>
+            </div>
+
+            <div class="slider-row">
+              <span class="volume-icon" aria-hidden="true">🔊</span>
+              <input id="duringSpinVolumeRange" type="range" min="0" max="100" value="50" class="form-range" />
+              <span id="duringSpinVolumeVal" class="range-value">50</span>
+            </div>
+          </div>
+
+          <div class="section-block">
+            <h3>Spinning config</h3>
+            <label for="spinDurationRange" class="field-label">Number of seconds for the wheel to spin:</label>
+            <div class="slider-row">
+              <input id="spinDurationRange" type="range" min="1" max="30" value="6" class="form-range" />
+              <span id="spinDurationVal" class="range-value">6</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: POST-SPIN -->
+        <div id="tabPostSpin" class="tab-panel">
+          <div class="section-block">
+            <h3>Post-spin sound</h3>
+            <div class="sound-control-row">
+              <div class="sound-icon-box" aria-hidden="true">♪</div>
+              <select id="postSpinSoundSelect" class="form-select">
+                <option value="cheer_applause">Sorakan &amp; Tepuk Tangan</option>
+                <option value="success6">Success 6</option>
+                <option value="fanfare">Victory Fanfare</option>
+                <option value="chime">Bright Chime</option>
+                <option value="applause">Applause &amp; Bell</option>
+                <option value="none">Mute / None</option>
+              </select>
+              <button id="playPostSoundBtn" class="icon-square-btn" type="button" title="Preview Suara">▶</button>
+              <button id="stopSoundBtn2" class="icon-square-btn" type="button" title="Stop Suara">■</button>
+            </div>
+
+            <div class="slider-row">
+              <span class="volume-icon" aria-hidden="true">🔊</span>
+              <input id="postSpinVolumeRange" type="range" min="0" max="100" value="50" class="form-range" />
+              <span id="postSpinVolumeVal" class="range-value">50</span>
+            </div>
+
+            <label class="switch-row">
+              <input id="speakWinnerCheck" type="checkbox" class="toggle-input" />
+              <span class="toggle-track"></span>
+              <span class="switch-label">Speak the winning entry</span>
+            </label>
+          </div>
+
+          <div class="section-block">
+            <div class="section-header-row">
+              <h3>Winner effects</h3>
+              <label class="switch-inline">
+                <input id="winnerEffectsCheck" type="checkbox" class="toggle-input" checked />
+                <span class="toggle-track"></span>
+              </label>
+            </div>
+
+            <div id="winnerEffectsGroup" class="nested-settings">
+              <label class="switch-row">
+                <input id="showWinnerPopupCheck" type="checkbox" class="toggle-input" checked />
+                <span class="toggle-track"></span>
+                <span class="switch-label">Show winner pop-up</span>
+              </label>
+
+              <div class="two-col-row">
+                <label class="checkbox-row">
+                  <input id="animatePopupCheck" type="checkbox" checked />
+                  <span>Animate</span>
+                </label>
+
+                <div class="floating-field">
+                  <label for="effectTypeSelect">Select effect</label>
+                  <select id="effectTypeSelect" class="form-select">
+                    <option value="both">Confetti &amp; Fireworks</option>
+                    <option value="confetti">Confetti</option>
+                    <option value="fireworks">Fireworks</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="floating-field">
+                <label for="popupTitleInput">Popup box title text:</label>
+                <input id="popupTitleInput" type="text" class="form-input" value="Result:" />
+              </div>
+
+              <label class="checkbox-row">
+                <input id="autoRemoveWinnerCheck" type="checkbox" checked />
+                <span>Remove selected item after 2 seconds</span>
+              </label>
+
+              <label class="checkbox-row">
+                <input id="showRemoveOptionCheck" type="checkbox" checked />
+                <span>Show option to <strong>Remove</strong> selected item</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: WHEEL & PAGE DESIGN -->
+        <div id="tabWheelDesign" class="tab-panel">
+          <div class="section-block">
+            <h3>Page Design (Tema Merah Modern)</h3>
+            <div class="two-col-row">
+              <div class="floating-field">
+                <label for="themePresetSelect">Tema Warna Merah</label>
+                <select id="themePresetSelect" class="form-select">
+                  <option value="theme-jpc-crimson">JPC Crimson (Default)</option>
+                  <option value="theme-coral-pop">Coral Pop</option>
+                  <option value="theme-ruby-gold">Ruby &amp; Gold</option>
+                  <option value="theme-velvet-dark">Velvet Dark Red</option>
+                </select>
+              </div>
+              <div class="floating-field">
+                <label for="standbyTitleInput">Teks Halaman Standby</label>
+                <input id="standbyTitleInput" type="text" class="form-input" value="Ruang Tunggu..." />
+              </div>
+            </div>
+          </div>
+
+          <div class="section-block">
+            <h3>Wheel Design</h3>
+            <div class="two-col-row">
+              <div class="floating-field">
+                <label for="wheelModeSelect">Mode Tampilan Roulette</label>
+                <select id="wheelModeSelect" class="form-select">
+                  <option value="auto">Otomatis (Drum Vertikal jika &gt; 40 nama)</option>
+                  <option value="drum">Drum Vertikal (Ringan untuk Banyak Nama)</option>
+                  <option value="wheel">Roda Bulat Klasik</option>
+                </select>
+              </div>
+              <div class="floating-field">
+                <label for="wheelPaletteSelect">Palet Warna Roda</label>
+                <select id="wheelPaletteSelect" class="form-select">
+                  <option value="coral-shades">Merah Coral &amp; Rose</option>
+                  <option value="crimson-gold">Merah Crimson &amp; Emas</option>
+                  <option value="ruby-white">Merah Ruby &amp; Putih</option>
+                  <option value="multicolor-red">Merah Gradasi Klasik</option>
+                </select>
+              </div>
+            </div>
+            <div class="floating-field">
+              <label for="wheelFontScaleRange">Ukuran Teks Roda (<span id="wheelFontScaleVal">100</span>%)</label>
+              <input id="wheelFontScaleRange" type="range" min="60" max="140" value="100" class="form-range" />
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 5: SAVE / RESTORE CONFIG & LOGS -->
+        <div id="tabConfigLogs" class="tab-panel">
+          <div class="section-block">
+            <h3>Simpan Konfigurasi ke JSON &amp; Generate Kode Unik</h3>
+            <div class="inline-form-row">
+              <input id="configNameInput" type="text" class="form-input" placeholder="Nama konfigurasi (misal: Undian Q4 JPC)" />
+              <button id="saveConfigBtn" class="primary-pill-btn compact" type="button">Simpan &amp; Generate Kode</button>
+            </div>
+            <div id="generatedCodeBanner" class="generated-code-banner hidden">
+              <span>Kode Unik Tersimpan:</span>
+              <strong id="generatedCodeText">JPC-XXXXXX</strong>
+              <button id="copyGeneratedCodeBtn" class="btn-outline" type="button">Salin Kode</button>
+            </div>
+          </div>
+
+          <div class="section-block">
+            <h3>Restore Konfigurasi dengan Kode Unik</h3>
+            <div class="inline-form-row">
+              <input id="restoreCodeInput" type="text" class="form-input uppercase-input" placeholder="Masukkan kode (contoh: JPC-A1B2C3)" />
+              <button id="restoreCodeBtn" class="primary-pill-btn compact" type="button">Restore</button>
+            </div>
+            <p id="restoreStatusMsg" class="status-msg"></p>
+          </div>
+
+          <div class="section-block">
+            <div class="section-header-row">
+              <h3>Recent Saved Configurations</h3>
+              <button id="refreshConfigsBtn" class="btn-outline" type="button">Refresh</button>
+            </div>
+            <div id="recentConfigsList" class="recent-list">
+              <div class="empty-muted">Memuat konfigurasi tersimpan...</div>
+            </div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-header-row">
+              <h3>Log Undian &amp; Aktivitas (JSON)</h3>
+              <div class="toolbar-row compact">
+                <button id="refreshLogsBtn" class="btn-outline" type="button">Refresh</button>
+                <button id="downloadLogsBtn" class="btn-outline" type="button">Download JSON</button>
+                <button id="clearLogsBtn" class="btn-outline danger" type="button">Hapus Log</button>
+              </div>
+            </div>
+            <div id="logsListContainer" class="logs-list">
+              <div class="empty-muted">Memuat log...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-modal-footer">
+        <button id="cancelSettingsBtn" class="btn-cancel" type="button">Cancel</button>
+        <button id="applySettingsBtn" class="btn-apply" type="button">Apply settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="js/confetti.browser.min.js"></script>
+  <script src="js/fireworks.js?v=20261221f"></script>
+  <script src="js/audio.js?v=20261221f"></script>
+  <script src="js/app.js?v=20261221f"></script>
+</body>
+</html>
